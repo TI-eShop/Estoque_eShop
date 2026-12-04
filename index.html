@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1E2A38">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Controle de Estoque</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- Aviso flutuante (login e app) -->
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+
+<!-- ============ LOGIN ============ -->
+<main id="loginScreen" class="login-wrap">
+  <div class="login-card">
+    <h1>CONTROLE DE ESTOQUE - e-Shop</h1>
+    <p class="tag">Controle de estoque por código de barras</p>
+    <form id="loginForm" autocomplete="on">
+      <div class="field">
+        <label for="loginUsername">Usuário</label>
+        <input type="text" id="loginUsername" autocomplete="username" autocapitalize="none" autofocus required>
+      </div>
+      <div class="field">
+        <label for="loginPassword">Senha</label>
+        <input type="password" id="loginPassword" autocomplete="current-password" required>
+      </div>
+      <p id="loginMsg" class="login-msg" role="alert"></p>
+      <button type="submit" class="btn btn-navy">Entrar</button>
+    </form>
+    <p class="login-hint">Seu perfil (entrada, saída, devolução ou administrador) é reconhecido automaticamente.</p>
+  </div>
+</main>
+
+<!-- ============ APP ============ -->
+<div id="appScreen" class="app hidden">
+  <header class="app-header">
+    <div>
+      <h1>CONTROLE DE ESTOQUE</h1>
+      <p class="subtitle"><strong id="loggedUserLabel"></strong></p>
+    </div>
+    <button type="button" id="btnLogout" class="logout-btn">Sair</button>
+  </header>
+
+  <div id="modeBanner" class="mode-banner">
+    <div id="modeTitle" class="mode-title"></div>
+    <div id="modeSub" class="mode-sub"></div>
+  </div>
+
+  <!-- VIEW: BIPAR -->
+  <section id="view-scan" class="view">
+    <div id="masterMode" class="mode-switch hidden" role="group" aria-label="Tipo de bipagem">
+      <button type="button" data-scan="entrada" class="active">▲ Entrada</button>
+      <button type="button" data-scan="saida">▼ Saída</button>
+      <button type="button" data-scan="devolucao">↺ Devolução</button>
+    </div>
+    <div id="todayStats" class="today-stats">
+      <div id="cardIn" class="today-card in"><span id="todayIn">0</span><small id="todayInLabel">produtos bipados em entrada hoje</small></div>
+      <div id="cardOut" class="today-card out"><span id="todayOut">0</span><small id="todayOutLabel">produtos bipados em saída hoje</small></div>
+      <div id="cardRet" class="today-card ret"><span id="todayRet">0</span><small id="todayRetLabel">produtos bipados em devolução hoje</small></div>
+    </div>
+    <div class="scan-box">
+      <button type="button" id="btnCamera" class="camera-trigger">Abrir leitor de código de barras</button>
+      <input type="text" id="barcodeInput" inputmode="numeric" placeholder="Ou bipe com leitor USB/Bluetooth..." autocomplete="off">
+    </div>
+  </section>
+
+  <!-- VIEW: ESTOQUE (admin) -->
+  <section id="view-stock" class="view hidden">
+    <div class="dash-grid">
+      <div class="dash-card total">
+        <div class="dc-text"><h3>Unidades em estoque</h3><div class="value" id="dashTotalUnits">0</div><small>Total geral do estoque</small></div>
+      </div>
+      <div class="dash-card in"><h3>Entradas hoje</h3><div class="value" id="dashTodayIn">0</div></div>
+      <div class="dash-card out"><h3>Saídas hoje</h3><div class="value" id="dashTodayOut">0</div></div>
+      <div class="dash-card ret"><h3>Devoluções hoje</h3><div class="value" id="dashTodayRet">0</div></div>
+    </div>
+    <h2>Catálogo e Estoque Atual</h2>
+    <input type="search" id="stockSearch" class="search" placeholder="🔍 Produto, cor, SKU ou código..." autocomplete="off">
+    <div id="stockList" class="stock-list scroll-box"></div>
+    <div id="noResults" class="empty hidden">Nenhum produto encontrado.</div>
+    <div class="controls">
+      <span id="totalItems" class="total-items">Total geral em estoque: 0 unidades</span>
+      <div class="control-btns">
+        <button type="button" id="btnResetStock" class="action ghost danger hidden">Zerar Estoque</button>
+        <button type="button" id="btnExportStock" class="action">Exportar estoque (CSV)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW: HISTÓRICO (admin) -->
+  <section id="view-history" class="view hidden">
+    <h2>Histórico de bipagens</h2>
+    <p class="muted-text">Só aparecem os dias em que houve bipagem, do mais recente para o mais antigo.</p>
+    <div class="hist-toolbar">
+      <span id="historySummary" class="hist-summary"></span>
+      <button type="button" id="btnExportHistory" class="action ghost small">Exportar (CSV)</button>
+    </div>
+    <div id="historyList" class="history-list scroll-box"></div>
+    <button type="button" id="btnLoadMore" class="action ghost block hidden">Carregar dias anteriores</button>
+  </section>
+
+  <!-- VIEW: EQUIPE (admin) -->
+  <section id="view-team" class="view hidden">
+    <h2>Desempenho da equipe</h2>
+    <div id="teamSetup" class="setup-box hidden">
+      <strong>Falta criar as funções da equipe.</strong><br>
+      No Supabase, abra <em>SQL Editor</em>, cole o conteúdo do arquivo
+      <code>sql/equipe.sql</code> e clique em <em>Run</em>. Depois recarregue esta página.
+    </div>
+    <div id="teamContent">
+      <div class="reset-card">
+        <div id="resetInfo" class="reset-info"></div>
+        <button type="button" id="btnResetCount" class="action ghost danger small hidden">Zerar histórico da equipe</button>
+      </div>
+
+      <h3>Hoje e total desde o reinício</h3>
+      <div id="teamList" class="team-list scroll-box"></div>
+
+      <h3>Pesquisar por período</h3>
+      <p class="muted-text">Escolha um intervalo de até 30 dias. A pesquisa considera só as bipagens feitas depois do último "Zerar histórico da equipe".</p>
+      <div class="range-grid">
+        <div class="field"><label for="rangeFrom">De</label><input type="date" id="rangeFrom"></div>
+        <div class="field"><label for="rangeTo">Até</label><input type="date" id="rangeTo"></div>
+      </div>
+      <div class="range-actions">
+        <button type="button" id="btnRangeSearch" class="action">Pesquisar</button>
+        <button type="button" class="action ghost" data-range="7">7 dias</button>
+        <button type="button" class="action ghost" data-range="30">30 dias</button>
+      </div>
+      <div class="hist-toolbar">
+        <span id="periodSummary" class="hist-summary"></span>
+        <button type="button" id="btnExportPeriod" class="action ghost small">Exportar (CSV)</button>
+      </div>
+      <div id="periodList" class="period-list scroll-box"></div>
+    </div>
+  </section>
+
+  <!-- VIEW: LOGINS (master) -->
+  <section id="view-users" class="view hidden">
+    <h2>Gestão de logins</h2>
+    <form id="createUserForm" class="admin-box">
+      <div class="field">
+        <label for="newUsername">Novo usuário</label>
+        <input type="text" id="newUsername" placeholder="Ex: operador1" autocapitalize="none" autocomplete="off" minlength="3" required>
+      </div>
+      <div class="field">
+        <label for="newPassword">Senha (mínimo 4 caracteres)</label>
+        <input type="password" id="newPassword" autocomplete="new-password" minlength="4" required>
+      </div>
+      <div class="field">
+        <label for="newRole">Perfil de acesso</label>
+        <select id="newRole">
+          <option value="entrada">Entrada</option>
+          <option value="saida">Saída</option>
+          <option value="devolucao">Devolução</option>
+          <option value="admin">Administrador</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-navy">Criar login</button>
+    </form>
+    <h3>Logins cadastrados</h3>
+    <div id="usersList" class="users-list scroll-box"></div>
+  </section>
+
+  <p class="footnote">Sincronização em tempo real via Supabase.</p>
+</div>
+
+<!-- Navegação inferior (só administradores) -->
+<nav id="bottomNav" class="bottom-nav hidden" aria-label="Seções">
+  <button type="button" data-view="scan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M14 8v8M17 8v8"/></svg>Bipar</button>
+  <button type="button" data-view="stock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8"/></svg>Estoque</button>
+  <button type="button" data-view="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>Histórico</button>
+  <button type="button" data-view="team"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Equipe</button>
+  <button type="button" data-view="users" id="navUsers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 7.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0zM12 11v10M12 15h3M12 18h2"/></svg>Logins</button>
+</nav>
+
+<!-- Confirmação de bipagem -->
+<div id="confirmModal" class="confirm-modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div id="confirmBox" class="confirm-box">
+    <div id="confirmTitle" class="confirm-title"></div>
+    <div class="confirm-prod">
+      <strong id="confirmName"></strong>
+      <span id="confirmDesc" class="desc"></span>
+      <span id="confirmCodes" class="codes"></span>
+    </div>
+    <div id="confirmStock" class="confirm-stock"></div>
+    <div class="confirm-btns">
+      <button type="button" id="btnConfirmYes" class="btn confirm-yes"></button>
+      <button type="button" id="btnConfirmNo" class="btn confirm-no">Não confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Janela de confirmação do app (substitui confirm/prompt do navegador) -->
+<div id="dialogModal" class="confirm-modal hidden" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+  <form id="dialogForm" class="confirm-box dialog-box" novalidate>
+    <div id="dialogBox" class="dialog-inner">
+      <div id="dialogTitle" class="confirm-title"></div>
+      <p id="dialogMessage" class="dialog-message"></p>
+      <div id="dialogPasswordField" class="field hidden">
+        <label for="dialogPassword">Sua senha, para confirmar</label>
+        <input type="password" id="dialogPassword" autocomplete="current-password">
+      </div>
+      <div class="confirm-btns">
+        <button type="submit" id="dialogYes" class="btn confirm-yes"></button>
+        <button type="button" id="dialogNo" class="btn confirm-no"></button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Câmera -->
+<div id="cameraModal" class="camera-modal hidden">
+  <div class="camera-content">
+    <h3>Aproxime o código de barras ou QR Code</h3>
+    <video id="videoScanner" autoplay playsinline muted></video>
+    <button type="button" id="btnCloseCamera" class="btn btn-navy">Fechar câmera</button>
+  </div>
+</div>
+
+<!-- Versões FIXAS: uma atualização da CDN não muda o app sem você saber. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.19.1/umd/index.min.js" crossorigin="anonymous"></script>
+<script src="js/config.js"></script>
+<script src="js/products.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/db.js"></script>
+<script src="js/history.js"></script>
+<script src="js/team.js"></script>
+<script src="js/stock.js"></script>
+<script src="js/scanner.js"></script>
+<script src="js/users.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
