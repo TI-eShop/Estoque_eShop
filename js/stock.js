@@ -288,7 +288,7 @@ const Stock = {
     Object.keys(productsDB).forEach((code) => {
       const p = productsDB[code];
       const s = this.data[code] || { qty: 0, lastAction: 'Nenhuma' };
-      csv += [csvCell(code), csvCell(p.sku), csvCell(p.name.trim()), csvCell(p.desc), s.qty, csvCell(s.lastAction)].join(',') + '\n';
+      csv += [csvCell(code), csvCell(p.name.trim()), csvCell(p.desc), s.qty].join(';') + '\n';
     });
     downloadCsv(`estoque_${DateUtil.today()}.csv`, csv);
   }
