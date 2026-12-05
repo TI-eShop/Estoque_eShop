@@ -23,6 +23,13 @@ Sistema de estoque por código de barras, pensado para celular e tablet.
 8. **Vercel**: entre com o GitHub novo > Add New > Project > importe o repositório > Framework *Other* > **Deploy**.
 9. Abra o site, entre como `lucas d` e recrie os logins na aba **Logins**.
 
+## Etiquetas (botão "Baixar Etiqueta")
+
+- As etiquetas ficam no Supabase Storage, no bucket **privado** `etiquetas` (criado pelo `instalacao-completa.sql`). Só quem está logado consegue baixar.
+- Um arquivo PNG por produto, com o nome igual ao código de barras: `7901198903513.png`.
+- Enviar: Supabase > **Storage** > `etiquetas` > **Upload files** e arraste os PNGs. Para trocar uma etiqueta, envie de novo com o mesmo nome.
+- Produto novo em `js/products.js`: envie o PNG com o código como nome e o botão já funciona.
+
 > Projeto que já tinha os SQLs antigos: rode só `sql/seguranca.sql` no passo 2 e depois `drop table public.usuarios;` quando os logins estiverem recriados.
 
 ---
