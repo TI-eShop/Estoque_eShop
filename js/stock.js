@@ -284,11 +284,11 @@ const Stock = {
   },
 
   exportCsv() {
-    let csv = 'Codigo,SKU,Produto,Descricao,Quantidade,Ultima_Acao\n';
+    let csv = 'SKU;Produto;Descricao;Quantidade\n';
     Object.keys(productsDB).forEach((code) => {
       const p = productsDB[code];
       const s = this.data[code] || { qty: 0, lastAction: 'Nenhuma' };
-      csv += [csvCell(code), csvCell(p.name.trim()), csvCell(p.desc), s.qty].join(';') + '\n';
+      csv += [csvCell(p.sku), csvCell(p.name.trim()), csvCell(p.desc), s.qty].join(';') + '\n';
     });
     downloadCsv(`estoque_${DateUtil.today()}.csv`, csv);
   }
