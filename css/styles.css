@@ -259,7 +259,6 @@ h2 + .search { margin-top:0; }
 .tr-num { flex:none; min-width:52px; text-align:center; }
 .tr-num span { display:block; font-size:22px; font-weight:700; font-family:'Space Grotesk',sans-serif; }
 .tr-num small { color:var(--muted); font-size:13px; font-weight:600; text-transform:uppercase; }
-.tr-num.total span { color:var(--ok); }
 .range-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 .range-actions { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
 .range-actions .action:first-child { flex:1 1 100%; }
@@ -276,6 +275,24 @@ h2 + .search { margin-top:0; }
 @media (min-width:640px) {
   .reset-card { flex-direction:row; justify-content:space-between; align-items:center; }
   .range-actions .action:first-child { flex:none; }
+}
+
+/* ===== Botão "Baixar Etiqueta" (aba Estoque) ===== */
+.btn-label { align-self:flex-start; margin-top:6px; min-height:40px; padding:8px 12px; font-size:13px; font-weight:600; color:var(--navy); background:#fff; border:1px solid var(--border); border-radius:8px; cursor:pointer; font-family:inherit; }
+.btn-label:active { background:#eef2f7; }
+
+/* ===== Equipe: entradas, devoluções e saídas separadas ===== */
+.tr-nums { display:flex; gap:6px; flex:none; }
+.tr-num { min-width:72px; padding:6px 4px; border-radius:10px; background:var(--paper); }
+.tr-num em { display:block; font-style:normal; font-size:12px; color:var(--muted); margin-top:2px; font-variant-numeric:tabular-nums; }
+.tr-num.in { background:#F1FAF5; }  .tr-num.in span { color:var(--ok); }
+.tr-num.out { background:#FDF3F2; } .tr-num.out span { color:var(--danger); }
+.tr-num.ret { background:#FFF9E3; } .tr-num.ret span { color:var(--warn-ink); }
+@media (max-width:480px) {
+  .team-row { flex-wrap:wrap; }
+  .tr-main { flex:1 1 100%; }
+  .tr-nums { width:100%; }
+  .tr-nums .tr-num { flex:1; }
 }
 
 /* ===== Foco visível (teclado e leitor Bluetooth no tablet) ===== */
