@@ -15,6 +15,10 @@ const App = {
 
   // ---------- Aparelho compartilhado: encerra o login ao sair ou ficar parado ----------
   _lastActivity: Date.now(),
+  _leaveOkUntil: 0,
+
+  // Permite sair da tela por alguns segundos sem encerrar o login (ex.: baixar etiqueta no celular).
+  allowLeave(ms) { this._leaveOkUntil = Date.now() + ms; },
 
   guardSession() {
     const touch = () => { this._lastActivity = Date.now(); };
@@ -24,7 +28,9 @@ const App = {
     if (APP_CONFIG.LOGOUT_ON_LEAVE) {
       // Trocou de app, bloqueou a tela, mudou de aba ou fechou: sai na hora.
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'hidden' && Auth.user) this.exit('Você saiu do app. Entre de novo para continuar.');
+        if (document.visibilityState === 'hidden' && Auth.user && Date.now() > this._leaveOkUntil) {
+          this.exit('Você saiu do app. Entre de novo para continuar.');
+        }
       });
       window.addEventListener('pagehide', () => { if (Auth.user) this.exit(); });
     }
@@ -61,6 +67,10 @@ const App = {
 
     // Estoque
     $('stockSearch').addEventListener('input', (e) => { Stock.search = e.target.value; Stock.render(); });
+    $('stockList').addEventListener('click', (e) => {
+      const btn = e.target.closest('.btn-label');
+      if (btn) Stock.downloadLabel(btn.dataset.code);
+    });
     $('stockList').addEventListener('change', (e) => {
       if (e.target.classList.contains('qty-input')) {
         Stock.setQty(e.target.dataset.code, e.target.value);

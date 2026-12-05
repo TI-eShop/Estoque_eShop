@@ -236,6 +236,7 @@ const Stock = {
             <span class="desc">${esc(prod.desc)}</span>
             <span class="codes">${esc(prod.sku)} · ${esc(code)}</span>
             <span class="badge ${badge}">${esc(item.lastAction)}</span>
+            <button type="button" class="btn-label" data-code="${esc(code)}">Baixar Etiqueta</button>
           </div>
           <div class="si-qty">${qty}</div>
         </div>`;
@@ -253,6 +254,33 @@ const Stock = {
     $('noResults').classList.toggle('hidden', shown > 0);
     $('dashTotalUnits').textContent = totalUnits;
     $('totalItems').textContent = `Total geral em estoque: ${totalUnits} unidades`;
+  },
+
+  // Baixa a etiqueta (PNG) do produto, guardada no Supabase Storage (bucket "etiquetas",
+  // um arquivo por código de barras). O bucket é privado: o download usa o login de quem pediu.
+  async downloadLabel(code) {
+    const prod = productsDB[code];
+    if (!prod || !Auth.user) return;
+    const nome = `Etiqueta - ${prod.name.trim()} ${prod.desc} - ${code}`.replace(/[\\/:*?"<>|]/g, '');
+
+    const { data: blob, error } = await db.storage.from(APP_CONFIG.LABELS_BUCKET).download(`${code}.png`);
+    if (error || !blob) {
+      console.error('Falha ao baixar etiqueta:', error);
+      const naoExiste = /not.?found|404|Object not found/i.test(((error && error.message) || '') + ' ' + ((error && error.statusCode) || ''));
+      UI.toast(naoExiste ? `Etiqueta de ${prod.name.trim()} (${prod.desc}) ainda não foi enviada.` : 'Não foi possível baixar a etiqueta.', 'error');
+      return;
+    }
+
+    // Baixar o arquivo pode abrir outra tela no celular; esta marca evita o logout por "saiu do app".
+    App.allowLeave(15000);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${nome}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
   },
 
   exportCsv() {

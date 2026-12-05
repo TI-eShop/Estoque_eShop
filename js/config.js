@@ -20,6 +20,10 @@ window.APP_CONFIG = {
   PASSWORD_PAD: '#estq',
   MIN_PASSWORD: 4,
 
+  // Bucket do Supabase Storage com as etiquetas: um arquivo <codigo-de-barras>.png por produto.
+  // Só quem está logado consegue baixar (ver sql/instalacao-completa.sql, parte D).
+  LABELS_BUCKET: 'etiquetas',
+
   // APARELHO COMPARTILHADO: o login nunca fica salvo.
   // - sair do app (trocar de aplicativo, bloquear a tela, fechar) encerra o login;
   // - recarregar a página encerra o login;

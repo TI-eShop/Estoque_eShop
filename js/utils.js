@@ -14,6 +14,8 @@ function csvCell(value) {
 }
 
 function downloadCsv(filename, text) {
+  // Baixar pode abrir outra tela no celular: não conta como "saiu do app".
+  if (typeof App !== 'undefined' && App.allowLeave) App.allowLeave(15000);
   // BOM para o Excel reconhecer acentos.
   const blob = new Blob(['﻿' + text], { type: 'text/csv;charset=utf-8;' });
   const link = document.createElement('a');

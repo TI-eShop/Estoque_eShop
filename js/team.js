@@ -1,4 +1,4 @@
-// Aba "Equipe": unidades bipadas por colaborador (hoje, total desde o reinício e período de até 30 dias).
+// Aba "Equipe" (entradas, devoluções e saídas): unidades bipadas por colaborador (hoje, total desde o reinício e período de até 30 dias).
 const Team = {
   MAX_DAYS: 30,
   lastReset: null,
@@ -200,14 +200,17 @@ const Team = {
 
     const people = new Map();
     const get = (name) => {
-      if (!people.has(name)) people.set(name, { name, hoje: 0, e: 0, s: 0 });
+      if (!people.has(name)) people.set(name, { name, he: 0, hd: 0, hs: 0, e: 0, s: 0, d: 0 });
       return people.get(name);
     };
-    (daily.data || []).forEach((r) => { get(r.username).hoje += Number(r.entradas) + Number(r.saidas); });
-    (total.data || []).forEach((r) => { const p = get(r.username); p.e += Number(r.entradas); p.s += Number(r.saidas); });
+    (daily.data || []).forEach((r) => {
+      const p = get(r.username);
+      p.he += Number(r.entradas); p.hd += Number(r.devolucoes || 0); p.hs += Number(r.saidas);
+    });
+    (total.data || []).forEach((r) => { const p = get(r.username); p.e += Number(r.entradas); p.d += Number(r.devolucoes || 0); p.s += Number(r.saidas); });
 
     const list = [...people.values()]
-      .map((p) => ({ ...p, total: p.e + p.s }))
+      .map((p) => ({ ...p, total: p.e + p.d + p.s, hoje: p.he + p.hd + p.hs })) // só para ordenar
       .sort((a, b) => (b.total - a.total) || (b.hoje - a.hoje) || a.name.localeCompare(b.name));
 
     const box = $('teamList');
@@ -216,18 +219,17 @@ const Team = {
       return;
     }
     const top = box.scrollTop;
+    // Cada colaborador mostra só o que ele de fato faz: entradas, devoluções e/ou saídas (total desde o reinício e o de hoje).
+    const num = (cls, label, value, hoje) => `
+          <div class="tr-num ${cls}"><span>${value}</span><small>${label}</small><em>hoje ${hoje}</em></div>`;
     box.innerHTML = list.map((p) => `
       <div class="team-row">
         <div class="tr-main">
           <strong>${esc(p.name)}</strong>
-          <div class="chips">
-            ${p.e ? `<span class="chip in">+${p.e}</span>` : ''}
-            ${p.s ? `<span class="chip out">−${p.s}</span>` : ''}
-          </div>
           ${Auth.isMaster() ? `<button type="button" class="action ghost danger small btn-zero-user" data-user="${esc(p.name)}">Zerar estoque do colaborador</button>` : ''}
         </div>
-        <div class="tr-num"><span>${p.hoje}</span><small>hoje</small></div>
-        <div class="tr-num total"><span>${p.total}</span><small>total</small></div>
+        <div class="tr-nums">${p.e ? num('in', p.e === 1 ? 'entrada' : 'entradas', p.e, p.he) : ''}${p.d ? num('ret', p.d === 1 ? 'devolução' : 'devoluções', p.d, p.hd) : ''}${p.s ? num('out', p.s === 1 ? 'saída' : 'saídas', p.s, p.hs) : ''}
+        </div>
       </div>`).join('');
     box.scrollTop = top;
   },
@@ -259,14 +261,14 @@ const Team = {
 
     const people = new Map();
     rows.forEach((r) => {
-      const e = Number(r.entradas), s = Number(r.saidas);
+      const e = Number(r.entradas), d = Number(r.devolucoes || 0), s = Number(r.saidas);
       let p = people.get(r.username);
-      if (!p) { p = { name: r.username, e: 0, s: 0, days: [] }; people.set(r.username, p); }
-      p.e += e; p.s += s;
-      p.days.push({ dia: r.dia, e, s });
+      if (!p) { p = { name: r.username, e: 0, d: 0, s: 0, days: [] }; people.set(r.username, p); }
+      p.e += e; p.d += d; p.s += s;
+      p.days.push({ dia: r.dia, e, d, s });
     });
-    const list = [...people.values()].sort((a, b) => (b.e + b.s) - (a.e + a.s));
-    const total = list.reduce((n, p) => n + p.e + p.s, 0);
+    const list = [...people.values()].sort((a, b) => (b.e + b.d + b.s) - (a.e + a.d + a.s));
+    const total = list.reduce((n, p) => n + p.e + p.d + p.s, 0);
 
     summary.textContent = `${DateUtil.fmtKey(from)} a ${DateUtil.fmtKey(to)} · ${total} unidades · ` +
       `${list.length} ${list.length === 1 ? 'colaborador' : 'colaboradores'}`;
@@ -282,8 +284,9 @@ const Team = {
         <li>
           <span>${esc(DateUtil.short(d.dia))}</span>
           <div class="chips">
-            <span class="chip">${d.e + d.s}</span>
+            <span class="chip">${d.e + d.d + d.s}</span>
             ${d.e ? `<span class="chip in">+${d.e}</span>` : ''}
+            ${d.d ? `<span class="chip ret">dev. +${d.d}</span>` : ''}
             ${d.s ? `<span class="chip out">−${d.s}</span>` : ''}
           </div>
         </li>`).join('');
@@ -292,8 +295,9 @@ const Team = {
           <summary>
             <div class="day-title">${esc(p.name)}</div>
             <div class="chips">
-              <span class="chip">${p.e + p.s} unidades</span>
+              <span class="chip">${p.e + p.d + p.s} unidades</span>
               ${p.e ? `<span class="chip in">${p.e} entradas</span>` : ''}
+              ${p.d ? `<span class="chip ret">${p.d} ${p.d === 1 ? 'devolução' : 'devoluções'}</span>` : ''}
               ${p.s ? `<span class="chip out">${p.s} saídas</span>` : ''}
               <span class="chip adj">${p.days.length} ${p.days.length === 1 ? 'dia' : 'dias'}</span>
             </div>
@@ -313,13 +317,13 @@ const Team = {
     const sorted = [...rows].sort((a, b) =>
       a.username.localeCompare(b.username) || (a.dia < b.dia ? -1 : a.dia > b.dia ? 1 : 0));
 
-    let csv = 'Data,Colaborador,Entradas,Total_apos_entrada,Saidas,Total_apos_saida\n';
-    let current = null, accE = 0, accS = 0;
+    let csv = 'Data,Colaborador,Entradas,Total_apos_entrada,Devolucoes,Total_apos_devolucao,Saidas,Total_apos_saida\n';
+    let current = null, accE = 0, accD = 0, accS = 0;
     sorted.forEach((r) => {
-      if (r.username !== current) { current = r.username; accE = 0; accS = 0; }
-      const e = Number(r.entradas), s = Number(r.saidas);
-      accE += e; accS += s;
-      csv += [csvCell(DateUtil.fmtKey(r.dia)), csvCell(r.username), e, accE, s, accS].join(',') + '\n';
+      if (r.username !== current) { current = r.username; accE = 0; accD = 0; accS = 0; }
+      const e = Number(r.entradas), d = Number(r.devolucoes || 0), s = Number(r.saidas);
+      accE += e; accD += d; accS += s;
+      csv += [csvCell(DateUtil.fmtKey(r.dia)), csvCell(r.username), e, accE, d, accD, s, accS].join(',') + '\n';
     });
     downloadCsv(`equipe_${from}_a_${to}.csv`, csv);
   }

@@ -1,6 +1,31 @@
 // Catálogo de produtos: código de barras -> SKU / nome / descrição.
 // Para cadastrar um produto novo, basta incluir uma linha aqui.
 const productsDB = {
+
+    // Life Gold - Solteiro
+    "7901198903513": { sku: "CSLGSP", name: "Life Gold Solteiro", desc: "Suede Preto" },
+    "7901198903520": { sku: "CSLGSBR", name: "Life Gold Solteiro", desc: "Suede Branco" },
+    "7901198903537": { sku: "CSLGSC", name: "Life Gold Solteiro", desc: "Suede Cinza" },
+    "7901198903544": { sku: "CSLGSBG", name: "Life Gold Solteiro", desc: "Suede Bege" },
+
+    // Life Gold - Viuva
+    "7901198903551": { sku: "CVLGSP", name: "Life Gold Viuva", desc: "Suede Preto" },
+    "7901198903568": { sku: "CVLGSBR", name: "Life Gold Viuva", desc: "Suede Branco" },
+    "7901198903575": { sku: "CVLGSC", name: "Life Gold Viuva", desc: "Suede Cinza" },
+    "7901198903582": { sku: "CVLGSBG", name: "Life Gold Viuva", desc: "Suede Bege" },
+
+    // Life Gold - Casal
+    "7901198903599": { sku: "CCLGSP", name: "Life Gold Casal", desc: "Suede Preto" },
+    "7901198903605": { sku: "CCLGSBR", name: "Life Gold Casal", desc: "Suede Branco" },
+    "7901198903612": { sku: "CCLGSC", name: "Life Gold Casal", desc: "Suede Cinza" },
+    "7901198903629": { sku: "CCLGSBG", name: "Life Gold Casal", desc: "Suede Bege" },
+
+    // Life Gold - Queen
+    "7901198903636": { sku: "CQLGSP", name: "Life Gold Queen", desc: "Suede Preto" },
+    "7901198903643": { sku: "CQLGSBR", name: "Life Gold Queen", desc: "Suede Branco" },
+    "7901198903650": { sku: "CQLGSC", name: "Life Gold Queen", desc: "Suede Cinza" },
+    "7901198903667": { sku: "CQLGSBG", name: "Life Gold Queen", desc: "Suede Bege" },
+
     // Comfort Class - Solteiro
     "7901198901274": { sku: "CSCCPU", name: "Comfort Class Solteiro", desc: "Suede Preto" },
     "7901198901298": { sku: "CSCCCU", name: "Comfort Class Solteiro", desc: "Suede Cinza" },
