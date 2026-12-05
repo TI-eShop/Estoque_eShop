@@ -66,7 +66,7 @@ const Auth = {
 
     const res = await this.loadProfile(data.user);
     if (res.erro) {
-      await db.auth.signOut();
+      await db.auth.signOut({ scope: 'local' });
       UI.loginMsg(res.erro, 'error');
       return false;
     }
@@ -82,19 +82,9 @@ const Auth = {
     return !error;
   },
 
-  // Recupera a sessão ao recarregar a página (enquanto a aba estiver aberta).
-  async restore() {
-    const { data } = await db.auth.getSession();
-    const session = data && data.session;
-    if (!session) return false;
-    const res = await this.loadProfile(session.user);
-    if (res.erro) { await db.auth.signOut(); return false; }
-    this.user = res.user;
-    return true;
-  },
-
   async logout() {
     this.user = null;
-    await db.auth.signOut();
+    // scope 'local': encerra só ESTE aparelho (o mesmo login em outro celular continua).
+    try { await db.auth.signOut({ scope: 'local' }); } catch (e) { /* sem rede: a sessão já saiu da memória */ }
   }
 };

@@ -1,8 +1,15 @@
 // Cliente do Supabase (usado por todos os módulos).
-// A sessão fica no sessionStorage: ao fechar a aba, o login é encerrado.
-const db = /COLE_AQUI/.test(APP_CONFIG.SUPABASE_URL) ? null : supabase.createClient(APP_CONFIG.SUPABASE_URL, APP_CONFIG.SUPABASE_KEY, {
-  auth: { storage: window.sessionStorage, persistSession: true, autoRefreshToken: true }
+// Aparelho compartilhado: a sessão fica SÓ na memória da página (persistSession: false).
+// Nada é gravado no navegador; recarregar ou fechar a página encerra o login.
+const db = /COLE_AQUI/.test(APP_CONFIG.SUPABASE_URL + APP_CONFIG.SUPABASE_KEY) ? null : supabase.createClient(APP_CONFIG.SUPABASE_URL, APP_CONFIG.SUPABASE_KEY, {
+  auth: { persistSession: false, autoRefreshToken: true, detectSessionInUrl: false }
 });
+// Limpa sessões que versões antigas possam ter deixado salvas neste aparelho.
+try {
+  [localStorage, sessionStorage].forEach((st) => Object.keys(st)
+    .filter((k) => k.startsWith('sb-') || k.includes('mattress_session'))
+    .forEach((k) => st.removeItem(k)));
+} catch (e) { /* ignora */ }
 
 // Erro de função/tabela que ainda não existe no banco (falta rodar um SQL).
 function dbMissing(error) {

@@ -9,7 +9,34 @@ const App = {
     }
     Stock.init();
     this.bind();
-    if (await Auth.restore()) this.enter();
+    this.guardSession();
+    // Sem restaurar sessão: toda abertura do app começa na tela de login.
+  },
+
+  // ---------- Aparelho compartilhado: encerra o login ao sair ou ficar parado ----------
+  _lastActivity: Date.now(),
+
+  guardSession() {
+    const touch = () => { this._lastActivity = Date.now(); };
+    ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach((ev) =>
+      document.addEventListener(ev, touch, { passive: true, capture: true }));
+
+    if (APP_CONFIG.LOGOUT_ON_LEAVE) {
+      // Trocou de app, bloqueou a tela, mudou de aba ou fechou: sai na hora.
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden' && Auth.user) this.exit('Você saiu do app. Entre de novo para continuar.');
+      });
+      window.addEventListener('pagehide', () => { if (Auth.user) this.exit(); });
+    }
+
+    const limit = (APP_CONFIG.INACTIVITY_MINUTES || 0) * 60000;
+    if (limit > 0) {
+      setInterval(() => {
+        if (Auth.user && Date.now() - this._lastActivity > limit) {
+          this.exit(`Login encerrado após ${APP_CONFIG.INACTIVITY_MINUTES} minutos sem uso.`);
+        }
+      }, 15000);
+    }
   },
 
   bind() {
@@ -17,7 +44,7 @@ const App = {
     $('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const ok = await Auth.login($('loginUsername').value, $('loginPassword').value);
-      if (ok) this.enter();
+      if (ok) { this._lastActivity = Date.now(); this.enter(); }
     });
     $('btnLogout').addEventListener('click', () => this.exit());
 
@@ -127,7 +154,8 @@ const App = {
     window.scrollTo({ top: 0 });
   },
 
-  async exit() {
+  async exit(motivo = '') {
+    if (!Auth.user && $('appScreen').classList.contains('hidden')) return;
     Scanner.stop();
     db.removeAllChannels();
     History.clear();
@@ -137,7 +165,11 @@ const App = {
     $('appScreen').classList.add('hidden');
     $('loginScreen').classList.remove('hidden');
     $('loginForm').reset();
-    UI.loginMsg('');
+    // Fecha janelas abertas (confirmação, diálogo) para o próximo não ver nada.
+    $('confirmModal').classList.add('hidden');
+    $('dialogModal').classList.add('hidden');
+    if (typeof Confirm !== 'undefined') { Confirm.open = false; Confirm._onYes = null; }
+    UI.loginMsg(motivo, motivo ? 'error' : '');
   }
 };
 

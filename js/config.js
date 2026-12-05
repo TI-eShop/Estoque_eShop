@@ -20,6 +20,13 @@ window.APP_CONFIG = {
   PASSWORD_PAD: '#estq',
   MIN_PASSWORD: 4,
 
+  // APARELHO COMPARTILHADO: o login nunca fica salvo.
+  // - sair do app (trocar de aplicativo, bloquear a tela, fechar) encerra o login;
+  // - recarregar a página encerra o login;
+  // - depois de X minutos sem tocar na tela, encerra o login.
+  LOGOUT_ON_LEAVE: true,
+  INACTIVITY_MINUTES: 5,
+
   // Fuso usado para decidir em que "dia" cada bipagem cai (virada à meia-noite daqui).
   TIMEZONE: 'America/Sao_Paulo',
 
