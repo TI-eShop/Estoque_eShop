@@ -1,9 +1,4 @@
-// Cliente do Supabase (usado por todos os módulos).
-// A sessão fica no sessionStorage, que é de UMA aba só e some quando ela é fechada.
-//  - fechar a aba/navegador -> login encerrado
-//  - abrir o site numa aba nova -> pede login
-//  - recarregar a página -> continua logado
-//  - sair para outra página e voltar -> pede login (limpeza abaixo)
+
 (function limparSessao() {
   try {
     const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
