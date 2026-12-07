@@ -10,7 +10,8 @@ const App = {
     Stock.init();
     this.bind();
     this.guardSession();
-    // Sem restaurar sessão: toda abertura do app começa na tela de login.
+    // Recarregou a página na mesma aba: continua logado.
+    if (await Auth.restore()) { this._lastActivity = Date.now(); this.enter(); }
   },
 
   // ---------- Aparelho compartilhado: encerra o login ao sair ou ficar parado ----------
@@ -25,14 +26,19 @@ const App = {
     ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach((ev) =>
       document.addEventListener(ev, touch, { passive: true, capture: true }));
 
-    if (APP_CONFIG.LOGOUT_ON_LEAVE) {
-      // Trocou de app, bloqueou a tela, mudou de aba ou fechou: sai na hora.
+    // Saiu do site para outra página e voltou pelo botão "voltar": o navegador pode
+    // reabrir a página da memória (ainda logada). Nesse caso, encerra o login.
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted && Auth.user) this.exit('Você saiu da página. Entre de novo para continuar.');
+    });
+
+    if (APP_CONFIG.LOGOUT_ON_TAB_SWITCH) {
+      // Opcional: trocar de aba ou de aplicativo também encerra o login.
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden' && Auth.user && Date.now() > this._leaveOkUntil) {
           this.exit('Você saiu do app. Entre de novo para continuar.');
         }
       });
-      window.addEventListener('pagehide', () => { if (Auth.user) this.exit(); });
     }
 
     const limit = (APP_CONFIG.INACTIVITY_MINUTES || 0) * 60000;

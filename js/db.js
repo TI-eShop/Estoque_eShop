@@ -1,15 +1,24 @@
 // Cliente do Supabase (usado por todos os módulos).
-// Aparelho compartilhado: a sessão fica SÓ na memória da página (persistSession: false).
-// Nada é gravado no navegador; recarregar ou fechar a página encerra o login.
+// A sessão fica no sessionStorage, que é de UMA aba só e some quando ela é fechada.
+//  - fechar a aba/navegador -> login encerrado
+//  - abrir o site numa aba nova -> pede login
+//  - recarregar a página -> continua logado
+//  - sair para outra página e voltar -> pede login (limpeza abaixo)
+(function limparSessao() {
+  try {
+    const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    const recarregou = nav ? nav.type === 'reload' : (performance.navigation && performance.navigation.type === 1);
+    const apagar = (st, tudo) => Object.keys(st)
+      .filter((k) => k.includes('mattress_session') || (tudo && k.startsWith('sb-')))
+      .forEach((k) => st.removeItem(k));
+    apagar(localStorage, true);          // nunca guarda login no localStorage
+    apagar(sessionStorage, !recarregou); // só mantém a sessão se foi um "recarregar"
+  } catch (e) { /* ignora */ }
+})();
+
 const db = /COLE_AQUI/.test(APP_CONFIG.SUPABASE_URL + APP_CONFIG.SUPABASE_KEY) ? null : supabase.createClient(APP_CONFIG.SUPABASE_URL, APP_CONFIG.SUPABASE_KEY, {
-  auth: { persistSession: false, autoRefreshToken: true, detectSessionInUrl: false }
+  auth: { storage: window.sessionStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
 });
-// Limpa sessões que versões antigas possam ter deixado salvas neste aparelho.
-try {
-  [localStorage, sessionStorage].forEach((st) => Object.keys(st)
-    .filter((k) => k.startsWith('sb-') || k.includes('mattress_session'))
-    .forEach((k) => st.removeItem(k)));
-} catch (e) { /* ignora */ }
 
 // Erro de função/tabela que ainda não existe no banco (falta rodar um SQL).
 function dbMissing(error) {

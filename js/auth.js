@@ -82,6 +82,17 @@ const Auth = {
     return !error;
   },
 
+  // Recupera a sessão depois de recarregar a página (na mesma aba).
+  async restore() {
+    const { data } = await db.auth.getSession();
+    const session = data && data.session;
+    if (!session) return false;
+    const res = await this.loadProfile(session.user);
+    if (res.erro) { await this.logout(); return false; }
+    this.user = res.user;
+    return true;
+  },
+
   async logout() {
     this.user = null;
     // scope 'local': encerra só ESTE aparelho (o mesmo login em outro celular continua).
