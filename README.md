@@ -50,6 +50,7 @@ estoque-app/
 │   ├── config.js       # Supabase, fuso horário, master, nome da tabela do histórico
 │   ├── products.js     # catálogo: código de barras -> SKU / nome / cor
 │   ├── utils.js        # helpers (avisos, datas no fuso certo, CSV)
+│   ├── theme.js        # modo claro/escuro (botão 🌙/☀️, fica salvo no aparelho)
 │   ├── db.js           # cliente Supabase
 │   ├── history.js      # histórico de bipagens por dia
 │   ├── team.js         # desempenho por colaborador, reinício de contagem, período
