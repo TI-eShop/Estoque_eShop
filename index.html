@@ -14,6 +14,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="css/styles.css">
+<!-- aplica o modo escuro antes de desenhar a tela (sem piscar claro) -->
+<script>try{if(localStorage.getItem('estoque_tema')==='escuro')document.documentElement.dataset.tema='escuro'}catch(e){}</script>
 </head>
 <body>
 
@@ -39,6 +41,7 @@
       <button type="submit" class="btn btn-navy">Entrar</button>
     </form>
     <p class="login-hint">Aparelho compartilhado: ao fechar a página, o login é encerrado. Se o navegador oferecer para salvar a senha, toque em <strong>Nunca</strong>.</p>
+    <button type="button" class="login-tema" data-tema-toggle>🌙 Escuro</button>
   </div>
 </main>
 
@@ -49,7 +52,10 @@
       <h1>CONTROLE DE ESTOQUE</h1>
       <p class="subtitle"><strong id="loggedUserLabel"></strong></p>
     </div>
-    <button type="button" id="btnLogout" class="logout-btn">Sair</button>
+    <div class="header-btns">
+      <button type="button" class="logout-btn" data-tema-toggle title="Alternar modo claro/escuro">🌙 Escuro</button>
+      <button type="button" id="btnLogout" class="logout-btn">Sair</button>
+    </div>
   </header>
 
   <div id="modeBanner" class="mode-banner">
@@ -240,6 +246,7 @@
 <script src="js/config.js"></script>
 <script src="js/products.js"></script>
 <script src="js/utils.js"></script>
+<script src="js/theme.js"></script>
 <script src="js/db.js"></script>
 <script src="js/history.js"></script>
 <script src="js/team.js"></script>
