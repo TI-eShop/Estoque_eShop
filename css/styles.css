@@ -362,3 +362,56 @@ button:focus-visible, .btn:focus-visible, a:focus-visible, summary:focus-visible
 @media (prefers-reduced-motion:reduce) {
   *, *::before, *::after { transition:none !important; animation:none !important; }
 }
+
+/* ===== MODO ESCURO =====
+   Ligado pelo botão 🌙/☀️ (fica salvo no aparelho). Só na tela: impressão continua clara. */
+@media screen {
+  html[data-tema="escuro"] { color-scheme:dark;
+    --paper:#0E141B; --surface:#17202A; --ink:#E5E9EF; --muted:#9AA6B5; --border:#2B3644;
+    --ok:#3DA46B; --danger:#E0685A; --warn-ink:#E9C25A; }
+  html[data-tema="escuro"] h1, html[data-tema="escuro"] h2, html[data-tema="escuro"] h3 { color:#F1F4F8; }
+  /* fundos brancos viram cartão escuro */
+  html[data-tema="escuro"] input[type="text"], html[data-tema="escuro"] input[type="password"],
+  html[data-tema="escuro"] input[type="number"], html[data-tema="escuro"] input[type="search"],
+  html[data-tema="escuro"] input[type="date"], html[data-tema="escuro"] select { background:#0F161E; color:var(--ink); }
+  html[data-tema="escuro"] .dash-card, html[data-tema="escuro"] .scroll-box .stock-item,
+  html[data-tema="escuro"] .scroll-box .user-item, html[data-tema="escuro"] .mode-switch button,
+  html[data-tema="escuro"] .confirm-box, html[data-tema="escuro"] .confirm-no, html[data-tema="escuro"] details.day,
+  html[data-tema="escuro"] .btn-delete, html[data-tema="escuro"] .bottom-nav, html[data-tema="escuro"] .camera-content,
+  html[data-tema="escuro"] .team-row, html[data-tema="escuro"] .btn-label, html[data-tema="escuro"] .chip-filter { background:var(--surface); }
+  html[data-tema="escuro"] .login-card, html[data-tema="escuro"] .app { box-shadow:0 10px 30px rgba(0,0,0,.45); }
+  /* textos que usavam o azul-marinho */
+  html[data-tema="escuro"] .logout-btn, html[data-tema="escuro"] .hist-summary, html[data-tema="escuro"] .link-btn,
+  html[data-tema="escuro"] details.timeline > summary, html[data-tema="escuro"] .confirm-no, html[data-tema="escuro"] .btn-label,
+  html[data-tema="escuro"] .dialog-inner .confirm-title, html[data-tema="escuro"] .bottom-nav button.active { color:var(--ink); }
+  html[data-tema="escuro"] .logout-btn:active, html[data-tema="escuro"] button.action.ghost:active,
+  html[data-tema="escuro"] .btn-label:active { background:#1D2833; }
+  /* botões e faixas azul-marinho: um tom acima para destacar do fundo */
+  html[data-tema="escuro"] .btn-navy, html[data-tema="escuro"] button.action, html[data-tema="escuro"] .camera-trigger,
+  html[data-tema="escuro"] .dialog-inner .confirm-yes, html[data-tema="escuro"] .chip-filter.on { background:#2C3D52; border-color:#2C3D52; }
+  html[data-tema="escuro"] button.action.ghost { background:transparent; }
+  html[data-tema="escuro"] .btn-navy:active, html[data-tema="escuro"] button.action:active { background:#36495F; }
+  html[data-tema="escuro"] .mode-banner.admin, html[data-tema="escuro"] .chip { background:#243244; }
+  html[data-tema="escuro"] .mode-banner.entrada { background:#22603F; }
+  html[data-tema="escuro"] .mode-banner.saida { background:#8A2F25; }
+  html[data-tema="escuro"] .mode-banner.devolucao { background:#6B5410; color:#FFF3CC; }
+  html[data-tema="escuro"] .dash-card::before { background:#3A4B60; }
+  html[data-tema="escuro"] .dash-card.total { background:linear-gradient(135deg,#1C2836 0%,#2A3B50 100%); }
+  /* cartões coloridos (entrada / saída / devolução) */
+  html[data-tema="escuro"] .dash-card.in, html[data-tema="escuro"] .tr-num.in { background:#14301F; border-color:#245238; }
+  html[data-tema="escuro"] .dash-card.in .value { color:#7FD6A3; }
+  html[data-tema="escuro"] .dash-card.out, html[data-tema="escuro"] .tr-num.out { background:#3B1F1D; border-color:#5C2E2A; }
+  html[data-tema="escuro"] .dash-card.out .value { color:#F5A89E; }
+  html[data-tema="escuro"] .dash-card.ret, html[data-tema="escuro"] .tr-num.ret { background:#352C12; border-color:#5A4A1C; }
+  html[data-tema="escuro"] .bottom-nav button.active { background:#14261B; }
+  html[data-tema="escuro"] .btn-delete:active { background:#3B1F1D; }
+  /* avisos */
+  html[data-tema="escuro"] .toast.success { background:#14301F; color:#9EDDB8; border-color:#245238; }
+  html[data-tema="escuro"] .toast.error { background:#3B1F1D; color:#F5B5AC; border-color:#5C2E2A; }
+  html[data-tema="escuro"] .setup-box { background:#352C12; border-color:#5A4A1C; color:#EDD27E; }
+  html[data-tema="escuro"] .setup-box code { background:#0F161E; }
+  html[data-tema="escuro"] .scroll-box::-webkit-scrollbar-thumb { background:#3A4655; }
+}
+/* botão de tema */
+.header-btns { display:flex; gap:8px; flex:none; }
+.login-tema { display:block; margin:14px auto 0; background:none; border:0; color:var(--muted); font:inherit; font-size:13px; font-weight:600; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
