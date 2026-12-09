@@ -38,7 +38,7 @@
       <p id="loginMsg" class="login-msg" role="alert"></p>
       <button type="submit" class="btn btn-navy">Entrar</button>
     </form>
-    <p class="login-hint">Aparelho compartilhado: ao sair do app, o login é encerrado. Se o navegador oferecer para salvar a senha, toque em <strong>Nunca</strong>.</p>
+    <p class="login-hint">Aparelho compartilhado: ao fechar a página, o login é encerrado. Se o navegador oferecer para salvar a senha, toque em <strong>Nunca</strong>.</p>
   </div>
 </main>
 
@@ -87,6 +87,11 @@
     </div>
     <h2>Catálogo e Estoque Atual</h2>
     <input type="search" id="stockSearch" class="search" placeholder="🔍 Produto, cor, SKU ou código..." autocomplete="off">
+    <div id="stockFilters" class="filters" aria-label="Filtros do estoque"></div>
+    <div class="filter-summary">
+      <span id="filterInfo"></span>
+      <button type="button" id="btnClearFilters" class="link-btn hidden">Limpar filtros</button>
+    </div>
     <div id="stockList" class="stock-list scroll-box"></div>
     <div id="noResults" class="empty hidden">Nenhum produto encontrado.</div>
     <div class="controls">
