@@ -44,6 +44,8 @@ const Confirm = {
 const Stock = {
   data: {},
   search: '',
+  // Filtros da aba Estoque: modelos (box + colchões) e tamanhos. Vazio = mostra todos.
+  filters: { model: new Set(), size: new Set() },
   scanMode: 'entrada', // só vale para o master: 'entrada', 'saida' ou 'devolucao'
 
   setScanMode(mode) {
@@ -203,6 +205,84 @@ const Stock = {
   },
 
   // ---------- Tela ----------
+  // ---------- Filtros (modelo e tamanho) ----------
+  // Grupos e ordem dos botões. "key" é o que categorize() devolve.
+  FILTER_GROUPS: [
+    { title: 'Box (base e baú)', dim: 'model', items: [
+      { key: 'bau-bip', label: 'Baú Bipartido' }, { key: 'base-bip', label: 'Base Bipartido' },
+      { key: 'bau', label: 'Baú' }, { key: 'base', label: 'Base' }] },
+    { title: 'Colchões', dim: 'model', items: [
+      { key: 'D20', label: 'D20' }, { key: 'D33', label: 'D33' }, { key: 'Life D33', label: 'Life D33' },
+      { key: 'Life Gold', label: 'Life Gold' }, { key: 'Prime D45', label: 'Prime D45' },
+      { key: 'Comfort Class', label: 'Comfort Class' }, { key: 'Paris', label: 'Paris' }] },
+    { title: 'Tamanhos', dim: 'size', items: [
+      { key: 'Solteiro', label: 'Solteiro' }, { key: 'Viuva', label: 'Viúva' },
+      { key: 'Casal', label: 'Casal' }, { key: 'Queen', label: 'Queen' }] }
+  ],
+
+  // Descobre modelo e tamanho pelo nome do produto (ex.: "Bau Casal Bip." -> bau-bip / Casal).
+  categorize(prod) {
+    const name = prod.name.trim();
+    const size = /Solteiro/i.test(name) ? 'Solteiro' : /Vi[uú]va/i.test(name) ? 'Viuva'
+      : /Queen/i.test(name) ? 'Queen' : /Casal/i.test(name) ? 'Casal' : '';
+    const bip = /Bip\.?/i.test(name);
+    let model;
+    if (/^Ba[uú]\b/i.test(name)) model = bip ? 'bau-bip' : 'bau';
+    else if (/^Base\b/i.test(name)) model = bip ? 'base-bip' : 'base';
+    else model = name.replace(/\b(Solteiro|Vi[uú]va|Casal|Queen|Bip\.?)\b/gi, '').replace(/\s+/g, ' ').trim();
+    return { model, size };
+  },
+
+  matchesSearch(code, prod, term) {
+    return !term || `${prod.name} ${prod.desc} ${prod.sku} ${code}`.toLowerCase().includes(term);
+  },
+
+  // Passa pelos filtros? (ignore = dimensão a não considerar, usado para contar os botões)
+  matchesFilters(cat, ignore) {
+    const f = this.filters;
+    if (ignore !== 'model' && f.model.size && !f.model.has(cat.model)) return false;
+    if (ignore !== 'size' && f.size.size && !f.size.has(cat.size)) return false;
+    return true;
+  },
+
+  toggleFilter(dim, key) {
+    const set = this.filters[dim];
+    if (set.has(key)) set.delete(key); else set.add(key);
+    this.render();
+  },
+
+  clearFilters() {
+    this.filters.model.clear();
+    this.filters.size.clear();
+    this.render();
+  },
+
+  renderFilters(term) {
+    const box = $('stockFilters');
+    if (!box) return;
+    // Quantos produtos cada botão mostraria (respeitando a busca e a outra dimensão).
+    const counts = { model: {}, size: {} };
+    Object.keys(productsDB).forEach((code) => {
+      const prod = productsDB[code];
+      if (!this.matchesSearch(code, prod, term)) return;
+      const cat = this._cat[code];
+      if (this.matchesFilters(cat, 'model')) counts.model[cat.model] = (counts.model[cat.model] || 0) + 1;
+      if (this.matchesFilters(cat, 'size')) counts.size[cat.size] = (counts.size[cat.size] || 0) + 1;
+    });
+
+    box.innerHTML = this.FILTER_GROUPS.map((g) => `
+      <div class="filter-group">
+        <span class="filter-title">${esc(g.title)}</span>
+        <div class="chips" role="group" aria-label="${esc(g.title)}">
+          ${g.items.map((it) => {
+            const on = this.filters[g.dim].has(it.key);
+            const n = counts[g.dim][it.key] || 0;
+            return `<button type="button" class="chip-filter${on ? ' on' : ''}" data-dim="${g.dim}" data-key="${esc(it.key)}" aria-pressed="${on}"${!n && !on ? ' disabled' : ''}>${esc(it.label)} <span class="n">${n}</span></button>`;
+          }).join('')}
+        </div>
+      </div>`).join('');
+  },
+
   render() {
     const list = $('stockList');
     if (!list) return;
@@ -210,16 +290,25 @@ const Stock = {
     const term = this.search.toLowerCase().trim();
     const master = Auth.isMaster();
     let totalUnits = 0;
+    let shownUnits = 0;
     let html = '';
     let shown = 0;
+    const total = Object.keys(productsDB).length;
+    if (!this._cat) {
+      this._cat = {};
+      Object.keys(productsDB).forEach((c) => { this._cat[c] = this.categorize(productsDB[c]); });
+    }
+    const filtering = this.filters.model.size > 0 || this.filters.size.size > 0;
 
     Object.keys(productsDB).forEach((code) => {
       const prod = productsDB[code];
       const item = this.data[code] || { qty: 0, lastAction: 'Nenhuma' };
       totalUnits += item.qty;
 
-      if (term && !`${prod.name} ${prod.desc} ${prod.sku} ${code}`.toLowerCase().includes(term)) return;
+      if (!this.matchesSearch(code, prod, term)) return;
+      if (!this.matchesFilters(this._cat[code])) return;
       shown++;
+      shownUnits += item.qty;
 
       const badge = item.lastAction.includes('Entrada') ? 'badge-in'
         : (item.lastAction.includes('Saida') ? 'badge-out'
@@ -252,6 +341,11 @@ const Stock = {
     }
 
     $('noResults').classList.toggle('hidden', shown > 0);
+    this.renderFilters(term);
+    $('filterInfo').textContent = (filtering || term)
+      ? `Mostrando ${shown} de ${total} produtos · ${shownUnits} unidades`
+      : `${total} produtos no catálogo`;
+    $('btnClearFilters').classList.toggle('hidden', !filtering);
     $('dashTotalUnits').textContent = totalUnits;
     $('totalItems').textContent = `Total geral em estoque: ${totalUnits} unidades`;
   },

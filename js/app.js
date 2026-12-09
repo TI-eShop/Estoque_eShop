@@ -72,6 +72,12 @@ const App = {
       b.addEventListener('click', () => Stock.setScanMode(b.dataset.scan)));
 
     // Estoque
+    // Filtros da aba Estoque (modelo e tamanho)
+    $('stockFilters').addEventListener('click', (e) => {
+      const chip = e.target.closest('.chip-filter');
+      if (chip && !chip.disabled) Stock.toggleFilter(chip.dataset.dim, chip.dataset.key);
+    });
+    $('btnClearFilters').addEventListener('click', () => Stock.clearFilters());
     $('stockSearch').addEventListener('input', (e) => { Stock.search = e.target.value; Stock.render(); });
     $('stockList').addEventListener('click', (e) => {
       const btn = e.target.closest('.btn-label');
