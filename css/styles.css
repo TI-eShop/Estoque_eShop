@@ -295,6 +295,27 @@ h2 + .search { margin-top:0; }
   .tr-nums .tr-num { flex:1; }
 }
 
+/* ===== Filtros da aba Estoque (modelo e tamanho) ===== */
+.filters { display:flex; flex-direction:column; gap:10px; margin:2px 0 8px; }
+.filter-title { display:block; font-size:13px; font-weight:600; color:var(--muted); margin-bottom:6px; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; }
+.chip-filter {
+  min-height:40px; padding:8px 14px; border-radius:999px; border:1px solid var(--border);
+  background:#fff; color:var(--ink); font:inherit; font-size:14px; font-weight:600;
+  cursor:pointer; touch-action:manipulation; white-space:nowrap;
+}
+.chip-filter .n { font-size:12px; font-weight:600; color:var(--muted); margin-left:2px; font-variant-numeric:tabular-nums; }
+.chip-filter.on { background:var(--navy); border-color:var(--navy); color:#fff; }
+.chip-filter.on .n { color:rgba(255,255,255,.7); }
+.chip-filter:disabled { opacity:.4; cursor:default; }
+.filter-summary { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:32px; margin-bottom:8px; font-size:13px; color:var(--muted); }
+.link-btn { background:none; border:none; padding:6px 0; color:var(--navy); font:inherit; font-size:13px; font-weight:700; text-decoration:underline; cursor:pointer; }
+/* Celular: cada grupo vira uma linha que rola para o lado, para não empurrar a lista para baixo */
+@media (max-width:640px) {
+  .chips { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin:0 -4px; padding:0 4px 2px; }
+  .chips::-webkit-scrollbar { display:none; }
+}
+
 /* ===== Foco visível (teclado e leitor Bluetooth no tablet) ===== */
 button:focus-visible, .btn:focus-visible, a:focus-visible, summary:focus-visible {
   outline:3px solid var(--brass); outline-offset:2px;
